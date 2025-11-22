@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Stok Opname Scanner → Google Sheets</title>
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:12px}
+    header{display:flex;gap:12px;align-items:center}
+    button{padding:8px 12px;border-radius:6px;border:1px solid #ccc;background:#f7f7f7}
+    #video{width:320px;height:240px;background:#000}
+    table{width:100%;border-collapse:collapse;margin-top:8px}
+    th,td{border:1px solid #ddd;padding:6px;text-align:left;font-size:13px}
+    .flex{display:flex;gap:8px;align-items:center}
+    .small{font-size:12px;color:#555}
+    .log-row{background:#fff}
+    #master-table{max-height:200px;overflow:auto;display:block}
+  </style>
+</head>
+<body>
+  <header>
+    <h2>Stok Opname — Scanner HTML (ke Google Sheets)</h2>
+  </header>
+
+  <section>
+    <div class="flex">
+      <label for="webappUrl">Apps Script WebApp URL:</label>
+      <input id="webappUrl" style="width:60%" placeholder="https://script.google.com/macros/s/AKfycbwrVSapIhFvZadhIHYeVCl72VwT_5bo5WX2g2uM8vAukjU3MEUy_GExLC9nWUw5z4I7/exec" />
+      <button id="saveUrl">Simpan</button>
+    </div>
+    <div class="small">Catatan: WebApp harus memiliki endpoint <code>/master</code> (GET) untuk mengambil master data, dan menerima <code>POST</code> untuk log scan.</div>
+  </section>
+
+  <section style="margin-top:12px">
+    <div class="flex">
+      <button id="startBtn">Mulai Kamera</button>
+      <button id="stopBtn" disabled>Stop Kamera</button>
+      <button id="loadMaster">Load Master Data</button>
+      <button id="clearLog">Clear Log (halaman)</button>
+      <label class="small">Lokasi:</label>
+      <input id="locationInput" placeholder="Gudang A / Toko 1" />
+    </div>
+  </section>
+
+  <section style="margin-top:12px;display:flex;gap:16px;align-items:flex-start">
+    <div>
+      <video id="video" playsinline></video>
+      <div class="small">Masukkan kode/barcode ke kamera. Hasil scan akan muncul di log.</div>
+    </div>
+
+    <div style="flex:1">
+      <h4>Scan Log (halaman)</h4>
+      <table id="logTable">
+        <thead><tr><th>#</th><th>Waktu</th><th>Kode</th><th>Nama (jika ada)</th><th>Qty</th><th>Keterangan</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <h4 style="margin-top:12px">Rekap Qty (halaman)</h4>
+      <table id="rekapTable">
+        <thead><tr><th>Kode</th><th>Nama</th><th>Qty</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section style="margin-top:12px">
+    <h4>Master Data (dari Google Sheets)</h4>
+    <div id="master-table">
+      <table id="masterTable">
+        <thead><tr><th>Kode</th><th>Nama</th><th>Stok Sistem</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <script type="module">
+    import { BrowserMultiFormatReader } from 'https://unpkg.com/@zxing/library@0.19.1/esm/index.min.js';
+
+    const video = document.getElementById('video');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const loadMasterBtn = document.getElementById('loadMaster');
+    const clearLogBtn = document.getElementById('clearLog');
+    const logTableBody = document.querySelector('#logTable tbody');
+    const rekapBody = document.querySelector('#rekapTable tbody');
+    const masterBody = document.querySelector('#masterTable tbody');
+    const webappUrlInput = docu
